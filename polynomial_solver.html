@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Polynomial Constant Solver</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen p-4">
+    <div class="bg-white p-8 rounded-xl shadow-lg w-full max-w-2xl">
+        <h1 class="text-3xl font-semibold text-gray-800 mb-4 text-center">Polynomial Constant Solver</h1>
+        <p class="text-gray-600 mb-6 text-center">Paste your JSON data below to find the constant term 'c' of the polynomial.</p>
+        <div class="mb-4">
+            <label for="jsonInput" class="block text-sm font-medium text-gray-700 mb-2">JSON Data:</label>
+            <textarea id="jsonInput" rows="12" class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm bg-gray-50 resize-y" placeholder='{ "keys": { "n": 10, "k": 7 }, "1": { ... } }'></textarea>
+        </div>
+        <div class="text-center">
+            <button id="solveButton" class="w-full bg-indigo-600 text-white font-semibold py-3 rounded-lg hover:bg-indigo-700 transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 shadow-md">Solve for 'c'</button>
+        </div>
+        <div class="mt-8 p-4 bg-gray-50 border border-gray-200 rounded-lg shadow-inner">
+            <h2 class="text-lg font-medium text-gray-700 mb-2">Result:</h2>
+            <pre id="result" class="whitespace-pre-wrap break-words text-gray-800 font-mono text-base"></pre>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('solveButton').addEventListener('click', () => {
+            const jsonString = document.getElementById('jsonInput').value;
+            const resultElement = document.getElementById('result');
+
+            try {
+                const data = JSON.parse(jsonString);
+                const k = data.keys.k;
+                const x_values = [];
+                const y_values = [];
+                const baseToDecimal = (value, base) => BigInt(parseInt(value, base));
+
+                for (let i = 1; i <= k; i++) {
+                    const key = String(i);
+                    const base = parseInt(data[key].base);
+                    const value = data[key].value;
+                    const y = BigInt(parseInt(value, base).toString(10));
+                    x_values.push(BigInt(i));
+                    y_values.push(y);
+                }
+
+                let c = BigInt(0);
+                for (let j = 0; j < k; j++) {
+                    const y_j = y_values[j];
+                    const x_j = x_values[j];
+                    let numeratorProduct = BigInt(1);
+                    let denominatorProduct = BigInt(1);
+                    for (let i = 0; i < k; i++) {
+                        if (i === j) {
+                            continue;
+                        }
+                        const x_i = x_values[i];
+                        numeratorProduct *= -x_i;
+                        denominatorProduct *= (x_j - x_i);
+                    }
+                    const term = (y_j * numeratorProduct) / denominatorProduct;
+                    c += term;
+                }
+                resultElement.textContent = `The constant term c is: ${c}`;
+            } catch (error) {
+                resultElement.textContent = `Error: ${error.message}. Please ensure the JSON data is correctly formatted.`;
+            }
+        });
+    </script>
+</body>
+</html>
